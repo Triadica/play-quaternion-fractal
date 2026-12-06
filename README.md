@@ -4,9 +4,9 @@
 
 based on previous work on https://github.com/Quatrefoil-GL/play-ruled-surface .
 
-### Calcit 0.60.1 使用说明
+### Calcit 0.61.0 使用说明
 
-请配对正式 Calcit 和 `@calcit/procs` 0.60.1，重新安装依赖并生成 JS。Space 0.0.59 与 Quaternion 0.2.32 可能带来视觉差异；本轮尚未重新验收图形和控件。热更新 HUD 保留，Space 图形节点的异构返回类型由 [Space #100](https://github.com/Triadica/triadica-space/issues/100) 跟踪。
+请配对正式 Calcit 和 `@calcit/procs` 0.61.0，重新安装依赖并生成 JS。Space 0.0.59 与 Quaternion 0.2.32 可能带来视觉差异；本轮尚未重新验收图形和控件。热更新 HUD 保留，Space 图形节点的异构返回类型由 [Space #100](https://github.com/Triadica/triadica-space/issues/100) 跟踪。
 
 ### Workflow
 
@@ -36,7 +36,7 @@ strict、5个公开namespace检查与旧调用/动态方法零门槛，不增加
 
 相对旧 Space 0.0.40，此升级继承已发布 0.0.42 的下一帧绘制/帧前请求合并语义：paint-canvas! 返回 Unit，不再保证调用栈内同步绘制完成。默认 glow 保留，项目本身不重新实现帧边界。
 
-Use formal Calcit 0.60.1, Node.js 24 and Yarn 4.18.0. `calcit.cirru` is the source
+Use formal Calcit 0.61.0, Node.js 24 and Yarn 4.18.0. `calcit.cirru` is the source
 Snapshot; `deps.cirru` pins the formal Calcit module releases.
 
 ```sh

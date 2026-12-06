@@ -312,12 +312,12 @@
           :schema $ quote $ Fn Operation Payload (-> Unit) (:generics Operation Payload) (:features :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if dev? $ load-console-formatter!
+            if dev? $ calcit.js/load-console-formatter!
             twgl/setDefaults $ js-object $ :attribPrefix |a_
             inject-hud!
             reset-canvas-size! canvas
             let
-                context $ .?!getContext canvas |webgl $ &js-object :antialias true
+                context $ .?!getContext canvas |webgl $ calcit.js/&js-object :antialias true
               if (js-present? context)
                 reset! *gl-context $ Some context
                 raise |WebGL-context-unavailable
@@ -325,7 +325,7 @@
             render-control!
             start-control-loop! 10 on-control-event
             add-watch! *store :change $ fn (v _p) (render-app!)
-            set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
+            calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
             setup-mouse-events! canvas
             , &unit
           :examples $ []
@@ -336,7 +336,7 @@
               do (remove-watch! *store :change)
                 add-watch! *store :change $ fn (v _p) (render-app!)
                 replace-control-loop! 10 on-control-event
-                set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
+                calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
                 setup-mouse-events! canvas
                 render-app!
                 hud! |ok~ |OK
