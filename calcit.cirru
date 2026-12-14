@@ -30,28 +30,32 @@
                     :position $ [] 400 100 0
                     :color $ [] 0.4 0.8 0.5
                   fn (e d!)
-                    d! :op $ app.state/Op :toggle-controls
+                    d! (triadica.global/DispatchOp :action :op)
+                      any:box $ app.state/Op :toggle-controls
                 if controls?
                   group ({}) & $ -> points
                     map-indexed $ fn (idx point)
                       let[] (x y z w) point $ group ({})
                         comp-drag-point
-                          {} (:size 16)
+                          {} (:size 16) (:ignore-moving? false)
+                            :color $ [] 0.9 0.9 0.9
                             :position $ [] x y z
                           fn (position d!)
                             if (> idx 0)
                               let[] (next-x next-y next-z)
                                 decode-map-as position $ Tuple Number Number Number
-                                d! :op $ app.state/Op :move-point idx $ assert-type ([] next-x next-y next-z w) (Tuple Number Number Number Number)
+                                d! (triadica.global/DispatchOp :action :op)
+                                  any:box $ app.state/Op :move-point idx $ assert-type ([] next-x next-y next-z w) (Tuple Number Number Number Number)
                             , &unit
                         comp-slider
                           {} (:size 10)
                             :position $ &v+ ([] x y z) ([] 24 16 0)
                             :color $ [] 0.3 0.8 0.3
                           fn (xy d!)
-                            d! :op $ app.state/Op :move-point idx $ assert-type
-                              [] x y z $ + w $ .unwrap (.first xy)
-                              Tuple Number Number Number Number
+                            d! (triadica.global/DispatchOp :action :op)
+                              any:box $ app.state/Op :move-point idx $ assert-type
+                                [] x y z $ + w $ .unwrap (.first xy)
+                                Tuple Number Number Number Number
                     rest
                   group $ {}
                 match (.len points)
@@ -62,7 +66,7 @@
                         app.fractal/point-quaternion $ .unwrap $ .get points 2
                         q-inverse $ app.fractal/point-quaternion $ .unwrap (.get points 3)
                         , mini-seg
-                    object $ {} (:draw-mode :line-strip) (:vertex-shader line-vertex-shader) (:fragment-shader line-fragment-shader) (:packed-attrs ps)
+                    object $ assoc (triadica.alias/object-spec :line-strip line-vertex-shader line-fragment-shader) :packed-attrs $ Some ps
                   5 $ let
                       ps $ fold-line3 level (quaternion.core/quaternion 0 0 0 0)
                         app.fractal/point-quaternion $ .unwrap $ .get points 4
@@ -71,7 +75,7 @@
                         app.fractal/point-quaternion $ .unwrap $ .get points 3
                         q-inverse $ app.fractal/point-quaternion $ .unwrap (.get points 4)
                         , mini-seg
-                    object $ {} (:draw-mode :line-strip) (:vertex-shader line-vertex-shader) (:fragment-shader line-fragment-shader) (:packed-attrs ps)
+                    object $ assoc (triadica.alias/object-spec :line-strip line-vertex-shader line-fragment-shader) :packed-attrs $ Some ps
                   6 $ let
                       ps $ fold-line4 level (quaternion.core/quaternion 0 0 0 0)
                         app.fractal/point-quaternion $ .unwrap $ .get points 5
@@ -81,7 +85,7 @@
                         app.fractal/point-quaternion $ .unwrap $ .get points 4
                         q-inverse $ app.fractal/point-quaternion $ .unwrap (.get points 5)
                         , mini-seg
-                    object $ {} (:draw-mode :line-strip) (:vertex-shader line-vertex-shader) (:fragment-shader line-fragment-shader) (:packed-attrs ps)
+                    object $ assoc (triadica.alias/object-spec :line-strip line-vertex-shader line-fragment-shader) :packed-attrs $ Some ps
                   7 $ let
                       ps $ fold-line5 level (quaternion.core/quaternion 0 0 0 0)
                         app.fractal/point-quaternion $ .unwrap $ .get points 6
@@ -92,41 +96,44 @@
                         app.fractal/point-quaternion $ .unwrap $ .get points 5
                         q-inverse $ app.fractal/point-quaternion $ .unwrap (.get points 6)
                         , mini-seg
-                    object $ {} (:draw-mode :line-strip) (:vertex-shader line-vertex-shader) (:fragment-shader line-fragment-shader) (:packed-attrs ps)
+                    object $ assoc (triadica.alias/object-spec :line-strip line-vertex-shader line-fragment-shader) :packed-attrs $ Some ps
                   _ $ do (js/console.log "|unknown points:" points)
                     group $ {}
           :examples $ []
-          :schema $ quote $ Fn app.state/Store
-            -> $ Map Tag Dynamic
-            :features :io :js-ffi :state
+          :schema $ quote $ Fn app.state/Store (-> triadica.global/SceneTree) (:features :io :js-ffi :state)
         'comp-controls $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-controls ()
             group ({})
               comp-button
                 {} (:size 12)
                   :position $ [] 300 200 0
+                  :color $ [] 0.9 0.9 0.9
                 fn (e d!)
-                  d! :op $ app.state/Op :add-point
+                  d! (triadica.global/DispatchOp :action :op)
+                    any:box $ app.state/Op :add-point
               comp-button
                 {} (:size 12)
                   :position $ [] 300 160 0
+                  :color $ [] 0.9 0.9 0.9
                 fn (e d!)
-                  d! :op $ app.state/Op :remove-point
+                  d! (triadica.global/DispatchOp :action :op)
+                    any:box $ app.state/Op :remove-point
               comp-button
                 {} (:size 12)
                   :position $ [] 340 180 0
                   :color $ [] 0.4 0.8 0.5
                 fn (e d!)
-                  d! :op $ app.state/Op :inc-level
+                  d! (triadica.global/DispatchOp :action :op)
+                    any:box $ app.state/Op :inc-level
               comp-button
                 {} (:size 12)
                   :position $ [] 340 140 0
                   :color $ [] 0.4 0.8 0.5
                 fn (e d!)
-                  d! :op $ app.state/Op :dec-level
+                  d! (triadica.global/DispatchOp :action :op)
+                    any:box $ app.state/Op :dec-level
           :examples $ []
-          :schema $ quote $ Fn
-            -> $ Map Tag Dynamic
+          :schema $ quote $ Fn (-> triadica.global/SceneTree) (:features :io :js-ffi :state)
         'line-fragment-shader $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def line-fragment-shader (inline-shader |line.frag)
           :examples $ []
@@ -286,7 +293,13 @@
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store
             state/Store :states ({}) :points
-              [] ([] 0 0 0 0) ([] 40 100 0 0) ([] 40 200 0 0) ([] 0 300 40 0) ([] 0 400 40 0) ([] 0 500 0 0)
+              []
+                assert-type ([] 0 0 0 0) (Tuple Number Number Number Number)
+                assert-type ([] 40 100 0 0) (Tuple Number Number Number Number)
+                assert-type ([] 40 200 0 0) (Tuple Number Number Number Number)
+                assert-type ([] 0 300 40 0) (Tuple Number Number Number Number)
+                assert-type ([] 0 400 40 0) (Tuple Number Number Number Number)
+                assert-type ([] 0 500 0 0) (Tuple Number Number Number Number)
               , :level 4 :controls? true
           :examples $ []
           :schema $ quote $ Ref state/Store
@@ -309,7 +322,7 @@
               (:none) (js/console.warn |unknown-op op)
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Operation Payload (-> Unit) (:generics Operation Payload) (:features :js-ffi :state)
+          :schema $ quote $ Fn triadica.global/DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
@@ -332,15 +345,17 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (remove-watch! *store :change)
-                add-watch! *store :change $ fn (v _p) (render-app!)
-                replace-control-loop! 10 on-control-event
-                calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
-                setup-mouse-events! canvas
-                render-app!
-                hud! |ok~ |OK
-              hud! |error build-errors
+            let
+                show! $ js-cast hud! $ Fn String String (-> Unit)
+              if (js-nullish? build-errors)
+                do (remove-watch! *store :change)
+                  add-watch! *store :change $ fn (v _p) (render-app!)
+                  replace-control-loop! 10 on-control-event
+                  calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (render-app!)
+                  setup-mouse-events! canvas
+                  render-app!
+                  show! |ok~ |OK
+                show! |error $ str build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -384,24 +399,25 @@
         'decode-op $ %{} 'CodeEntry
           :doc "|Translate the renderer's raw callback into a typed application action."
           :code $ quote $ defn decode-op (raw-op data)
-            match (try-decode-map-as raw-op 'Tag)
-              (:ok tag)
+            match raw-op
+              (:action tag)
                 match tag
-                  :op $ Some $ decode-map-as data Op
+                  :op $ any:downcast data Op
                   :add-point $ Some $ Op :add-point
                   :remove-point $ Some $ Op :remove-point
-                  :move-point $ let[] (idx point)
-                    decode-map-as data $ Tuple Number $ Tuple Number Number Number Number
-                    Some $ Op :move-point idx point
+                  :move-point $ match
+                    any:downcast data $ Tuple Number $ Tuple Number Number Number Number
+                    (:some pair)
+                      let[] (idx point) pair $ Some $ Op :move-point idx point
+                    (:none) None
                   :inc-level $ Some $ Op :inc-level
                   :dec-level $ Some $ Op :dec-level
                   :toggle-controls $ Some $ Op :toggle-controls
                   _ None
-              (:err _) None
+              (:state _) None
           :examples $ []
-          :schema $ quote $ Fn Operation Payload
+          :schema $ quote $ Fn triadica.global/DispatchOp Any
             -> $ Option Op
-            :generics Operation Payload
         'update-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn update-store (store op)
             match op
